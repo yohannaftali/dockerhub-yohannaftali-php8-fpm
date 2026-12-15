@@ -5,7 +5,7 @@
 # ///
 """Update the Docker Hub repositories built from this repo (stdlib only).
 
-This repo publishes one Docker Hub repository per PHP version (php8.0-fpm, php8.1-fpm, php8.2-fpm).
+This repo publishes one Docker Hub repository per PHP version (php8.0-fpm ... php8.6-fpm, see VERSIONS).
 
 Usage:
   uv run scripts/dockerhub_update.py                     # sync README + short description to ALL repos
@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://hub.docker.com/v2"
-VERSIONS = ["8.0", "8.1", "8.2", "8.4", "8.5"]
+VERSIONS = ["8.0", "8.1", "8.2", "8.4", "8.5", "8.6"]
 REPOS = [f"php{v}-fpm" for v in VERSIONS]
 
 

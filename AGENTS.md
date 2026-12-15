@@ -15,7 +15,8 @@
 - default branch: `main`
 - Docker Hub images (one repository per PHP version): `yohannaftali/php8.0-fpm`,
   `yohannaftali/php8.1-fpm`, `yohannaftali/php8.2-fpm`,
-  `yohannaftali/php8.4-fpm`, `yohannaftali/php8.5-fpm` (no 8.3)
+  `yohannaftali/php8.4-fpm`, `yohannaftali/php8.5-fpm`,
+  `yohannaftali/php8.6-fpm` (no 8.3)
 
 ## Big Picture
 
@@ -24,7 +25,7 @@ common extensions, redis/imagick/igbinary, sendmail and Composer. There is no ap
 code: the product is the Docker Hub images and their listings.
 
 ```
-8.X/Dockerfile (8.0/8.1: debian:trixie + Sury PHP; 8.2+: official php) ──► GitHub Actions (8.0/8.1/8.2/8.4/8.5 × native amd64+arm64 runners, merged) ──► Docker Hub yohannaftali/php8.X-fpm
+8.X/Dockerfile (8.0/8.1: debian:trixie + Sury PHP; 8.2+: official php) ──► GitHub Actions (8.0/8.1/8.2/8.4/8.5/8.6 × native amd64+arm64 runners, merged) ──► Docker Hub yohannaftali/php8.X-fpm
 README.md  ──► peter-evans/dockerhub-description / scripts/dockerhub-update.sh ──► each Hub overview
 ```
 
@@ -35,7 +36,7 @@ repository. The Dockerfile here was reconstructed from `docker history` of those
 ## Repository Layout
 
 ```
-<version>/Dockerfile             # 8.2, 8.4, 8.5: FROM php:8.X-fpm; 8.0, 8.1: FROM debian:trixie + Sury packages; extensions, sendmail, composer
+<version>/Dockerfile             # 8.2, 8.4, 8.5, 8.6: FROM php:8.X-fpm; 8.0, 8.1: FROM debian:trixie + Sury packages; extensions, sendmail, composer
 README.md                        # human docs AND the Docker Hub overview (synced as-is to all repos)
 AGENTS.md / CHANGE_HISTORY.md    # agent guide / dated history
 CLAUDE.md                        # points agents at this file
@@ -83,9 +84,13 @@ scripts/dockerhub-update.sh|.ps1 # bash / PowerShell wrappers around `uv run`
   reports `Asia/Jakarta` (maintainer decision 2026-10-26; no `date.timezone` pin). There are no `docker-php-ext-*` helpers there; add extensions as
   `php<v>-<ext>` apt packages. 8.0/8.1 keep these two files in sync with each other (they differ only in `ARG PHP`).
   Before moving 8.2 off the official image, confirm it has really stopped receiving fixes.
-- OPcache is compiled into PHP 8.5, so `8.5/Dockerfile` does not `docker-php-ext-install` it.
+- OPcache is compiled into PHP since 8.5, so `8.5/` and `8.6/Dockerfile` do not `docker-php-ext-install` it.
+- The official `php:8.6-fpm` image has no `pecl`/PEAR (and is a ZTS build). `8.6/Dockerfile` installs imagick,
+  igbinary and redis with PIE (`ghcr.io/php/pie:bin`). As of 2026-12-15 no stable release of them builds on 8.6, so
+  it uses `imagick/imagick:dev-master`, `igbinary/igbinary:dev-master` and `phpredis/phpredis:6.4.0RC3`
+  (maintainer approved). Move each to its stable release once one supports 8.6.
 - xdebug is deliberately **not** installed (production images, removed 2026-10-22).
-- PHP `date.timezone` is deliberately **not** set. On the official-image versions (8.2/8.4/8.5) PHP
+- PHP `date.timezone` is deliberately **not** set. On the official-image versions (8.2/8.4/8.5/8.6) PHP
   stays UTC (decided 2026-10-05) and `TZ=Asia/Jakarta` only affects the OS clock. On 8.0/8.1 PHP
   follows `TZ` and reports `Asia/Jakarta` (decided 2026-10-26). Do not add `date.timezone` without asking.
 - These images are in use by other apps under their existing names. Never rename or delete the Hub
