@@ -2,6 +2,9 @@
 
 Newest first. One dated entry per notable change.
 
+## [2026-12-15] — ci: keepalive for the weekly rebuild
+- New `.github/workflows/keepalive.yml` (monthly and manual) re-enables `docker-publish.yml` and itself through the GitHub API, so GitHub's 60-day inactivity rule does not silently stop the weekly rebuild.
+
 ## [2026-12-15] — feat: add php8.6-fpm
 - New `8.6/Dockerfile` (`FROM php:8.6-fpm`, like 8.5; OPcache is built in). The 8.6 base image has no `pecl` and is ZTS, so imagick, igbinary and redis are installed with PIE. No stable release of them builds on 8.6 yet (imagick 3.8.1, igbinary 3.2.17RC1 and redis 6.3.0 fail on the removed `XtOffsetOf`/`INI_STR`), so the image uses imagick and igbinary `dev-master` and redis 6.4.0RC3, approved by the maintainer. Added `8.6` to the three workflow matrices, `VERSIONS` in `scripts/dockerhub_update.py`, the README table and AGENTS.md. Publishes `yohannaftali/php8.6-fpm:latest` (PHP 8.6.0, amd64 + arm64). The push also rebuilt the other versions.
 

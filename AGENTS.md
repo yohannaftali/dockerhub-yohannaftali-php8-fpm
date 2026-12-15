@@ -42,6 +42,7 @@ AGENTS.md / CHANGE_HISTORY.md    # agent guide / dated history
 CLAUDE.md                        # points agents at this file
 .env.example                     # variable names only; real .env is git-ignored
 .github/workflows/docker-publish.yml   # build+push matrix, then description sync
+.github/workflows/keepalive.yml        # monthly: re-enables the scheduled workflows
 scripts/dockerhub_update.py      # Docker Hub API helper for all repos (stdlib only, run via uv)
 scripts/dockerhub-update.sh|.ps1 # bash / PowerShell wrappers around `uv run`
 .claude/skills/                  # planner, coder, tester, reviewer, updater (see below)
@@ -60,6 +61,10 @@ scripts/dockerhub-update.sh|.ps1 # bash / PowerShell wrappers around `uv run`
   another version failed, so one broken version does not block the rest.
 - Do not push `latest` by hand while CI runs: a local `docker push` is amd64-only and overwrites
   the multi-arch tag. To restore, re-point it: `docker buildx imagetools create -t <repo>:latest <repo>@<multi-arch digest>`.
+- GitHub disables scheduled workflows after 60 days without repository activity. `keepalive.yml`
+  (1st of each month, 04:00 UTC, and manually) re-enables `docker-publish.yml` and itself through
+  the API, which resets that timer. If the weekly rebuild stops anyway, check `gh workflow list --all`
+  for `disabled_inactivity` and run `gh workflow enable docker-publish.yml`.
 - **Secrets** (GitHub repo secrets): `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (Docker Hub PAT,
   scope *Read, Write, Delete*; description updates need Delete scope).
 - **Categories cannot be set via the Docker Hub API** (it silently ignores them). They are set
